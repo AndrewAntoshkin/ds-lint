@@ -2,7 +2,7 @@
 
 Scan your codebase for hardcoded colors, spacing, font sizes, and border-radius values that should use design tokens.
 
-74% of React components contain hardcoded values that bypass design systems ([source](https://www.replay.build/blog/the-essential-guide-to-managing-design-token-drift-in-2026)). ds-lint finds them.
+A design system leaks when a component next to the tokens still writes a raw color or spacing value. ds-lint finds those values and, when a token file is nearby, suggests the system name.
 
 ## Install
 
@@ -60,12 +60,18 @@ Provide a token file with `--tokens` to get replacement suggestions:
 
 ## Pipeline
 
+ds-lint is the check that blocks raw values in code:
+
 ```
-design-system-ai-starter → define tokens
-figma-to-design-md       → extract from Figma
-ds-lint                  → enforce in code ← you are here
-ds-coverage              → measure adoption
-ds-health                → check live site
+figma-to-design-md extracts the spec
+ds-context packs it for the model
+ui-repair patches design-system violations
+ds-eval scores whether the agent followed the system
+prompt-regress diffs two prompt versions
+
+ds-lint blocks raw values  ← you are here
+ds-coverage measures adoption
+ds-health checks the live page
 ```
 
 ## License
