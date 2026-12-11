@@ -1,7 +1,7 @@
 {
   "name": "@andrewaitken/ds-lint",
-  "version": "0.1.0",
-  "description": "Scan codebases for hardcoded colors, spacing, and font sizes that should use design tokens",
+  "version": "0.2.0",
+  "description": "Scan and auto-fix hardcoded colors, spacing, font sizes, and radii with design tokens (CLI, SARIF, agent hooks)",
   "license": "MIT",
   "author": "Andrew Antoshkin",
   "repository": {

@@ -1,79 +1,57 @@
 # ds-lint
 
-Scan your codebase for hardcoded colors, spacing, font sizes, and border-radius values that should use design tokens.
+Zero-dependency scanner and deterministic auto-fixer for hardcoded colors, spacing, font sizes, and border radii that should use design tokens.
 
-A design system leaks when a component next to the tokens still writes a raw color or spacing value. ds-lint finds those values and, when a token file is nearby, suggests the system name.
+Built both for **CI PR gates** (SARIF 2.1.0 / Markdown / JSON) and as a **post-edit hook for AI coding agents** (Cursor, Claude Code) so generated UI stays locked to your tokens.
 
-## Install
+## Features
+
+- **Auto-discovers token files** (`tokens.css`, `src/tokens.css`, `tokens.json` DTCG, `DESIGN.md`) or accepts `--tokens <file>`.
+- **Perceptual color matching:** normalizes `#fff` ↔ `#ffffff` / `rgb()` and suggests exact or perceptually nearest color tokens.
+- **Deterministic `--fix` & `--dry-run`:** safely replaces exact token matches in-place (opt into nearest suggestions with `--fix-nearest`).
+- **CSS, SCSS, JSX/TSX, Vue & Svelte:** catches CSS properties and React camelCase inline styles (`fontSize`, `borderRadius`, `padding`).
+- **CI & agent-ready outputs:** `terminal`, `markdown`, `json` (clean stdout for pipes), and **`sarif`** (GitHub Code Scanning inline PR annotations).
+
+## Install & Usage
 
 ```bash
-npm i -g ds-lint
-# or run directly
-npx ds-lint src/
+npm i -g @andrewaitken/ds-lint
+# or
+npx @andrewaitken/ds-lint src/ --tokens tokens.css
 ```
 
-## Usage
+### Auto-fix hardcoded values
 
 ```bash
-# Scan a directory
-ds-lint src/
+# Preview fixes first
+ds-lint src/ --tokens tokens.css --fix --dry-run
 
-# Scan with token definitions (suggests replacements)
-ds-lint src/ --tokens tokens.css
-
-# Output as markdown
-ds-lint src/ --format markdown --out report.md
-
-# Fail in CI if violations found
-ds-lint src/ --tokens tokens.css --strict
+# Apply exact token replacements in-place
+ds-lint src/ --tokens tokens.css --fix
 ```
 
-## What it detects
+### Use as an AI coding-agent post-edit hook
 
-| Category | Patterns |
-|----------|----------|
-| **Colors** | `#hex`, `rgb()`, `rgba()`, `hsl()`, `hsla()`, named CSS colors |
-| **Spacing** | `padding`, `margin`, `gap`, `top/right/bottom/left`, `width/height` in `px`/`rem` |
-| **Font sizes** | `font-size`, `line-height`, `letter-spacing` in `px`/`rem` |
-| **Radius** | `border-radius` in `px`/`rem` |
+Run on any single file touched by Cursor or Claude Code and return clean JSON:
 
-## Token sources
-
-Provide a token file with `--tokens` to get replacement suggestions:
-
-- **CSS** — reads `--custom-property` declarations
-- **JSON** — reads `{ "$value": "..." }` or `{ "value": "..." }` format (DTCG compatible)
-- **Markdown** — reads tables from `figma-to-design-md` output
-
-## Inline ignore
-
-```css
-/* ds-lint-ignore */
-.special { color: #ff0000; }
+```bash
+ds-lint src/components/Card.tsx --tokens src/tokens.css --format json --strict
 ```
 
-## Output formats
+### GitHub Actions (SARIF inline PR annotations)
 
-- `terminal` (default) — colored terminal output
-- `markdown` — table format for PRs and docs
-- `json` — machine-readable for CI pipelines
-
-## Pipeline
-
-ds-lint is the check that blocks raw values in code:
-
+```yaml
+- run: npx @andrewaitken/ds-lint src/ --tokens src/tokens.css --format sarif --out ds-lint.sarif --strict
+- uses: github/codeql-action/upload-sarif@v3
+  if: always()
+  with:
+    sarif_file: ds-lint.sarif
 ```
-figma-to-design-md extracts the spec
-ds-context packs it for the model
-ui-repair patches design-system violations
-ds-eval scores whether the agent followed the system
-prompt-regress diffs two prompt versions
 
-ds-lint blocks raw values  ← you are here
-ds-coverage measures adoption
-ds-health checks the live page
-```
+## Suppressing intentional exceptions
+
+Add `/* ds-lint-ignore */` on the same line or the line above.
 
 ## License
 
-MIT
+MIT · Part of the [design-system & AI tooling suite](https://antoshkin.tech/en/projects).
